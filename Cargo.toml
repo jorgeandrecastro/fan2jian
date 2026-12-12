@@ -1,10 +1,10 @@
 [package]
 name = "fan2jian"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 rust-version = "1.85"
 authors = ["Jorge Andre Castro"]
-description = "Convertisseur ultra-rapide chinois traditionnel (繁体) vers chinois simplifié (简体), sans aucune dépendance."
+description = "Blazing-fast Traditional Chinese (繁体) to Simplified Chinese (简体) converter, with zero dependencies."
 license = "GPL-2.0-or-later"
 repository = "https://github.com/jorgeandrecastro/fan2jian"
 readme = "README.md"
@@ -35,7 +35,7 @@ name = "basic"
 path = "examples/basic.rs"
 
 [dependencies]
-# Aucune dépendance externe : tables générées à la compilation par build.rs (std uniquement).
+# No external dependencies: tables generated at compile time by build.rs (std only).
 
 [profile.release]
 opt-level = 3

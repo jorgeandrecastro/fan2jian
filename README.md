@@ -2,62 +2,62 @@
 
 [![Crates.io](https://img.shields.io/crates/v/fan2jian.svg)](https://crates.io/crates/fan2jian)
 [![docs.rs](https://img.shields.io/docsrs/fan2jian)](https://docs.rs/fan2jian)
-[![Téléchargements](https://img.shields.io/crates/d/fan2jian.svg)](https://crates.io/crates/fan2jian)
+[![Downloads](https://img.shields.io/crates/d/fan2jian.svg)](https://crates.io/crates/fan2jian)
 [![MSRV](https://img.shields.io/crates/msrv/fan2jian.svg)](https://crates.io/crates/fan2jian)
-[![Licence](https://img.shields.io/crates/l/fan2jian.svg)](https://crates.io/crates/fan2jian)
-[![Dépendances](https://img.shields.io/badge/dépendances-0-brightgreen.svg)](https://crates.io/crates/fan2jian/dependencies)
-[![unsafe interdit](https://img.shields.io/badge/unsafe-interdit-success.svg)](https://github.com/rust-secure-code/safety-dance/)
+[![License](https://img.shields.io/crates/l/fan2jian.svg)](https://crates.io/crates/fan2jian)
+[![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](https://crates.io/crates/fan2jian/dependencies)
+[![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-success.svg)](https://github.com/rust-secure-code/safety-dance/)
 
-Convertisseur **chinois traditionnel → chinois simplifié**, ultra-rapide, **sans aucune dépendance**.
+Blazing-fast **Traditional Chinese → Simplified Chinese** converter, with **zero dependencies**.
 
 ```rust
 let t = "企畫 計畫 企劃 計劃 畫圖 畫畫";
 assert_eq!(fan2jian::convert(t), "企划 计划 企划 计划 画图 画画");
 ```
 
-## Pourquoi
+## Why
 
-- **Zéro dépendance** : tables générées à la compilation par `build.rs` (std uniquement).
-- **O(1) par caractère** : page table à deux niveaux (pas de hachage).
-- **Expressions d'abord** : correspondance la plus longue (dictionnaire d'expressions OpenCC).
-- **Zéro-copie** : `convert` renvoie un `Cow::Borrowed` quand il n'y a rien à convertir
-  (texte anglais, déjà simplifié…).
-- **100 % safe** : `#![forbid(unsafe_code)]`.
+- **Zero dependencies**: tables generated at compile time by `build.rs` (std only).
+- **O(1) per character**: two-level page table (no hashing).
+- **Phrases first**: longest match (OpenCC phrase dictionary).
+- **Zero-copy**: `convert` returns a `Cow::Borrowed` when there is nothing to convert
+  (English text, already simplified…).
+- **100% safe**: `#![forbid(unsafe_code)]`.
 
 ## API
 
-| Fonction | Rôle |
+| Function | Description |
 |---|---|
-| `convert(&str) -> Cow<str>` | conversion, sans allocation si rien ne change |
-| `convert_into(&str, &mut String)` | ajoute le résultat à un tampon réutilisable |
-| `convert_in_place(&mut String)` | convertit sur place |
-| `convert_char(char) -> char` | un seul caractère, hors contexte |
-| `contains_traditional(&str) -> bool` | détection |
+| `convert(&str) -> Cow<str>` | conversion, no allocation if nothing changes |
+| `convert_into(&str, &mut String)` | appends the result to a reusable buffer |
+| `convert_in_place(&mut String)` | converts in place |
+| `convert_char(char) -> char` | a single character, out of context |
+| `contains_traditional(&str) -> bool` | detection |
 
 ## CLI
 
 ```bash
 cargo install --path .
 echo "計劃" | f2j          # -> 计划
-f2j fichier.txt > out.txt
+f2j file.txt > out.txt
 ```
 
-Exemple d'usage de la lib : `cargo run --example basic`.
+Library usage example: `cargo run --example basic`.
 
-## Données et extension
+## Data and extending
 
-- `data/TSCharacters.txt`, `data/TSPhrases.txt` : dictionnaires [OpenCC](https://github.com/BYVoid/OpenCC) (Apache-2.0, voir `NOTICE`).
-- `data/ExtraPhrases.txt` : vos propres expressions (`clé<TAB>valeur`), prioritaires sur OpenCC.
-  Modifiez-le, relancez `cargo build` : les tables sont régénérées.
+- `data/TSCharacters.txt`, `data/TSPhrases.txt`: [OpenCC](https://github.com/BYVoid/OpenCC) dictionaries (Apache-2.0, see `NOTICE`).
+- `data/ExtraPhrases.txt`: your own phrases (`key<TAB>value`), which take precedence over OpenCC.
+  Edit it, rerun `cargo build`: the tables are regenerated.
 
-## Limites
+## Limitations
 
-La conversion est faite par caractères et expressions, sans analyse sémantique ni segmentation
-de mots. Elle ne convertit pas les variantes lexicales régionales (Taïwan / Hong Kong → vocabulaire
-du continent, ex. 軟體 → 软件) : ce serait l'objet de dictionnaires supplémentaires.
+Conversion is done character by character and phrase by phrase, without semantic analysis or
+word segmentation. It does not convert regional lexical variants (Taiwan / Hong Kong → mainland
+vocabulary, e.g. 軟體 → 软件): that would require additional dictionaries.
 
-## Licence
+## License
 
-GPL-2.0-or-later pour le code. Les dictionnaires OpenCC restent sous Apache-2.0.
+GPL-2.0-or-later for the code. The OpenCC dictionaries remain under Apache-2.0.
 
 Copyright (C) 2026 Jorge Andre Castro
