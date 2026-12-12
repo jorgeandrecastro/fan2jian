@@ -6,11 +6,11 @@ fn main() {
 
     let mut buf = String::new();
     convert_into("頭髮 麵包", &mut buf);
-    println!("convert_into : {buf}");
+    println!("convert_into         : {buf}");
 
     let mut s = String::from("繁體中文");
     convert_in_place(&mut s);
-    println!("in place     : {s}");
+    println!("in place             : {s}");
 
-    println!("contient du traditionnel ? {}", contains_traditional("简体"));
+    println!("contains traditional? {}", contains_traditional("简体"));
 }

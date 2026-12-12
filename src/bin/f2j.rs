@@ -1,8 +1,8 @@
-//! `f2j` : convertit du chinois traditionnel en simplifié.
+//! `f2j`: converts Traditional Chinese to Simplified Chinese.
 //!
 //! ```text
-//! f2j fichier1.txt fichier2.txt   # fichiers -> stdout
-//! echo "計劃" | f2j               # stdin -> stdout
+//! f2j file1.txt file2.txt   # files -> stdout
+//! echo "計劃" | f2j         # stdin -> stdout
 //! ```
 
 use std::io::{self, Read, Write};
@@ -11,7 +11,7 @@ use std::{env, fs, process};
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     if args.iter().any(|a| a == "-h" || a == "--help") {
-        println!("usage: f2j [FICHIER...]   (stdin si aucun fichier)");
+        println!("usage: f2j [FILE...]   (stdin if no file)");
         return;
     }
 

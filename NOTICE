@@ -1,10 +1,10 @@
-fan2jian embarque des dictionnaires issus du projet Open Chinese Convert (OpenCC) :
+fan2jian ships dictionaries from the Open Chinese Convert (OpenCC) project:
 
   data/TSCharacters.txt
   data/TSPhrases.txt
 
 Source    : https://github.com/BYVoid/OpenCC
-Licence   : Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
-Copyright : les contributeurs d'OpenCC
+License   : Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+Copyright : the OpenCC contributors
 
-Ces fichiers sont redistribués avec leur licence d'origine.
+These files are redistributed under their original license.

@@ -1,12 +1,12 @@
 //! # fan2jian
 //!
-//! Convertisseur **chinois traditionnel (繁体) → chinois simplifié (简体)**, sans aucune
-//! dépendance.
+//! Blazing-fast **Traditional Chinese (繁体) → Simplified Chinese (简体)** converter,
+//! with zero dependencies.
 //!
-//! * Tables OpenCC (`TSCharacters` + `TSPhrases`) compilées dans le binaire par `build.rs`.
-//! * Caractères : page table à deux niveaux, accès en O(1), sans hachage.
-//! * Expressions : correspondance la plus longue d'abord (gère les cas dépendant du contexte).
-//! * Zéro-copie : si le texte ne contient rien à convertir, [`convert`] renvoie un `Cow::Borrowed`.
+//! * OpenCC tables (`TSCharacters` + `TSPhrases`) compiled into the binary by `build.rs`.
+//! * Characters: two-level page table, O(1) access, no hashing.
+//! * Phrases: longest match first (handles context-dependent cases).
+//! * Zero-copy: if the text contains nothing to convert, [`convert`] returns a `Cow::Borrowed`.
 //!
 //! ```
 //! let t = "企畫 計畫 企劃 計劃 畫圖 畫畫";
@@ -26,7 +26,7 @@ use tables::{CHAR1, CHAR2, GROUP_RANGES, HEAD1, HEAD2, PAGE_BITS, PHRASES};
 
 const PAGE_MASK: u32 = (1 << PAGE_BITS) - 1;
 
-/// Recherche O(1) dans une table à deux niveaux. Renvoie 0 si absent.
+/// O(1) lookup in a two-level table. Returns 0 if absent.
 #[inline(always)]
 fn lookup(stage1: &[u16], stage2: &[u32], cp: u32) -> u32 {
     match stage1.get((cp >> PAGE_BITS) as usize) {
@@ -35,13 +35,13 @@ fn lookup(stage1: &[u16], stage2: &[u32], cp: u32) -> u32 {
     }
 }
 
-/// Résultat d'une correspondance à une position donnée.
+/// Result of a match at a given position.
 enum Hit {
     Char(char),
     Phrase(&'static str),
 }
 
-/// Tente une conversion au début de `rest` (dont le premier caractère est `c`, non-ASCII).
+/// Attempts a conversion at the start of `rest` (whose first character is `c`, non-ASCII).
 #[inline]
 fn convert_at(rest: &str, c: char) -> Option<(Hit, usize)> {
     let cp = c as u32;
@@ -63,20 +63,20 @@ fn convert_at(rest: &str, c: char) -> Option<(Hit, usize)> {
     None
 }
 
-/// Itérateur sur les positions (en octets) à réécrire.
+/// Iterator over the positions (in bytes) to rewrite.
 struct Hits<'a> {
     input: &'a str,
     pos: usize,
 }
 
 impl Iterator for Hits<'_> {
-    /// (début, correspondance, longueur consommée en octets)
+    /// (start, match, consumed length in bytes)
     type Item = (usize, Hit, usize);
 
     fn next(&mut self) -> Option<Self::Item> {
         let bytes = self.input.as_bytes();
         while self.pos < bytes.len() {
-            // Chemin rapide : l'ASCII n'est jamais converti.
+            // Fast path: ASCII is never converted.
             if bytes[self.pos] < 0x80 {
                 self.pos += 1;
                 continue;
@@ -109,9 +109,9 @@ fn write_hit(out: &mut String, hit: &Hit) {
     }
 }
 
-/// Convertit `input` en chinois simplifié.
+/// Converts `input` to Simplified Chinese.
 ///
-/// Renvoie `Cow::Borrowed(input)` (aucune allocation) si rien n'est à convertir.
+/// Returns `Cow::Borrowed(input)` (no allocation) if there is nothing to convert.
 ///
 /// ```
 /// use std::borrow::Cow;
@@ -134,8 +134,8 @@ pub fn convert(input: &str) -> Cow<'_, str> {
     Cow::Owned(out)
 }
 
-/// Convertit `input` et **ajoute** le résultat à `out` (réutilisation de tampon, sans allocation
-/// si `out` a déjà la capacité).
+/// Converts `input` and **appends** the result to `out` (buffer reuse, no allocation
+/// if `out` already has the capacity).
 ///
 /// ```
 /// let mut buf = String::new();
@@ -153,7 +153,7 @@ pub fn convert_into(input: &str, out: &mut String) {
     out.push_str(&input[copied..]);
 }
 
-/// Convertit `s` sur place. Ne réalloue que si le texte change.
+/// Converts `s` in place. Only reallocates if the text changes.
 ///
 /// ```
 /// let mut s = String::from("畫圖");
@@ -170,7 +170,7 @@ pub fn convert_in_place(s: &mut String) {
     }
 }
 
-/// Convertit un caractère isolé (hors contexte). Renvoie `c` s'il n'a pas de forme simplifiée.
+/// Converts a single isolated character (out of context). Returns `c` if it has no simplified form.
 ///
 /// ```
 /// assert_eq!(fan2jian::convert_char('畫'), '画');
@@ -184,7 +184,7 @@ pub fn convert_char(c: char) -> char {
     }
 }
 
-/// `true` si `input` contient au moins un élément qui serait modifié par [`convert`].
+/// `true` if `input` contains at least one element that would be changed by [`convert`].
 ///
 /// ```
 /// assert!(fan2jian::contains_traditional("計劃"));
